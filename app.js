@@ -12,6 +12,7 @@
 
   const key = () => (widget && widget.apiKey ? widget.apiKey : null);
   const state = (t) => { el('state').textContent = t; };
+  const stateHtml = (html) => { el('state').innerHTML = html; };
 
   let stream = null;
   let question = 'What is this? Answer in two short sentences.';
@@ -91,6 +92,10 @@
           max_tokens: 300,
         }),
       });
+      if (res.status === 402) {
+        stateHtml('pollen kurang — <a href="https://enter.pollinations.ai/" target="_blank" rel="noopener">top up</a>');
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const text = data?.choices?.[0]?.message?.content ?? '';
@@ -118,6 +123,10 @@
       const res = await fetch(`https://gen.pollinations.ai/audio/${encodeURIComponent(text.slice(0, 600))}?model=${VOICE_MODEL}&voice=${VOICE}`, {
         headers: { authorization: `Bearer ${key()}` },
       });
+      if (res.status === 402) {
+        stateHtml('pollen kurang — <a href="https://enter.pollinations.ai/" target="_blank" rel="noopener">top up</a>');
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const blob = await res.blob();
       if (blob.size < 1024) throw new Error('empty audio');
